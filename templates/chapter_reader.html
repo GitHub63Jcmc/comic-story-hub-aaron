@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}{{ chapter.title }} · {{ chapter.work_title }}{% endblock %}
+
+{% block content %}
+<section class="reader-wrap">
+  <div class="reader-top">
+    <a href="{{ url_for('works.work_detail', slug=chapter.work_slug) }}">← {{ chapter.work_title }}</a>
+    <span class="tag">Cap. {{ chapter.chapter_number }}</span>
+  </div>
+
+  <header class="reader-header">
+    <h1>{{ chapter.title }}</h1>
+  </header>
+
+  {% if chapter.work_kind == 'comic' %}
+    {% if pages %}
+      <div class="comic-pages">
+        {% for page in pages %}
+          <figure class="comic-page">
+            <img src="{{ page.image_url }}" alt="{{ page.alt_text or ('Página ' ~ page.page_number) }}" loading="lazy">
+          </figure>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-box">
+        <p>Este capítulo de cómic aún no tiene páginas cargadas en <code>chapter_pages</code>.</p>
+      </div>
+    {% endif %}
+  {% else %}
+    <article class="story-content">
+      {% if chapter.content_text %}
+        {% for paragraph in chapter.content_text.split('\n\n') %}
+          {% if paragraph.strip() %}
+            <p>{{ paragraph.strip() }}</p>
+          {% endif %}
+        {% endfor %}
+      {% else %}
+        <p>Este relato aún no tiene texto cargado.</p>
+      {% endif %}
+    </article>
+  {% endif %}
+
+  <nav class="reader-nav" aria-label="Navegación entre capítulos">
+    {% if prev_chapter %}
+      <a href="{{ url_for('reader.read_chapter', chapter_id=prev_chapter.id) }}" class="btn btn-secondary">
+        ← Cap. {{ prev_chapter.chapter_number }}
+      </a>
+    {% else %}
+      <span class="btn btn-disabled">Capítulo anterior</span>
+    {% endif %}
+
+    <a href="{{ url_for('works.work_detail', slug=chapter.work_slug) }}" class="btn btn-secondary">
+      Índice de la obra
+    </a>
+
+    {% if next_chapter %}
+      <a href="{{ url_for('reader.read_chapter', chapter_id=next_chapter.id) }}" class="btn btn-primary">
+        Cap. {{ next_chapter.chapter_number }} →
+      </a>
+    {% else %}
+      <span class="btn btn-disabled">Siguiente capítulo</span>
+    {% endif %}
+  </nav>
+</section>
+{% endblock %}
+
+

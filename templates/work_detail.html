@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}{{ work.title }} · Aarón{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="breadcrumb">
+    <a href="{{ url_for('works.works_list') }}">← Volver al catálogo</a>
+  </div>
+
+  <div class="detail-header">
+    <div class="card-meta">
+      <span class="tag">{{ 'Cómic' if work.kind == 'comic' else 'Historia escrita' }}</span>
+      <span class="status">{{ work.status }}</span>
+      {% if work.genre %}
+        <span class="genre">{{ work.genre }}</span>
+      {% endif %}
+    </div>
+    <h1>{{ work.title }}</h1>
+    <p class="detail-synopsis">{{ work.synopsis }}</p>
+
+    <div class="actions">
+      {% if chapters %}
+        <a href="{{ url_for('reader.read_chapter', chapter_id=chapters[0].id) }}" class="btn btn-primary">
+          Empezar a leer
+        </a>
+      {% endif %}
+      {% if work.amazon_url %}
+        <a href="{{ work.amazon_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+          Comprar en Amazon
+        </a>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>Capítulos / Entradas</h2>
+    {% if chapters %}
+      <ul class="chapter-list">
+        {% for ch in chapters %}
+          <li class="chapter-item">
+            <a href="{{ url_for('reader.read_chapter', chapter_id=ch.id) }}">
+              <strong>Cap. {{ ch.chapter_number }}</strong> — {{ ch.title }}
+            </a>
+            <span class="link-subtle">Leer →</span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <div class="empty-box">
+        <p>Esta obra aún no tiene capítulos publicados en la web.</p>
+        <p class="text-muted">Capítulos en preparación; publicación próximamente.</p>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
+
+

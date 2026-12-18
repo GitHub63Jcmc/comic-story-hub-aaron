@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}Inicio · Aarón Cómics e Historias{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <span class="badge">Cómics · Historias · Ediciones</span>
+  <h1>Historias ilustradas y relatos escritos desde su origen</h1>
+  <p class="hero-text">
+    Explora series en curso, lee capítulos y relatos directamente aquí y accede a sus ediciones en WEBTOON, Amazon y formatos digitales.
+  </p>
+  <div class="actions">
+    <a href="{{ url_for('works.works_list') }}" class="btn btn-primary">Ver todas las obras</a>
+    <a href="{{ url_for('shop.shop_home') }}" class="btn btn-secondary">Ir a la tienda</a>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-header">
+    <h2>Obras destacadas</h2>
+    <a href="{{ url_for('works.works_list') }}" class="link-subtle">Ver catálogo completo →</a>
+  </div>
+
+  {% if featured_works %}
+    <div class="grid-cards">
+      {% for work in featured_works %}
+        <article class="card">
+          <div class="card-body">
+            <div class="card-meta">
+              <span class="tag">{{ 'Cómic' if work.kind == 'comic' else 'Historia' }}</span>
+              <span class="status">{{ work.status }}</span>
+            </div>
+            <h3><a href="{{ url_for('works.work_detail', slug=work.slug) }}">{{ work.title }}</a></h3>
+            {% if work.genre %}
+              <p class="genre">{{ work.genre }}</p>
+            {% endif %}
+            <p class="synopsis">{{ work.synopsis }}</p>
+          </div>
+          <div class="card-footer">
+            <a href="{{ url_for('works.work_detail', slug=work.slug) }}" class="btn btn-small">Leer ficha</a>
+            {% if work.amazon_url %}
+              <a href="{{ work.amazon_url }}" target="_blank" rel="noopener noreferrer" class="link-ext">Amazon</a>
+            {% endif %}
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-box">
+      <p>Todavía no hay obras registradas en la base de datos. Cuando añadas la primera en <code>works</code>, aparecerá aquí.</p>
+    </div>
+  {% endif %}
+</section>
+
+<section class="section">
+  <div class="section-header">
+    <h2>Últimos capítulos y relatos</h2>
+  </div>
+
+  {% if latest_chapters %}
+    <ul class="chapter-list">
+      {% for ch in latest_chapters %}
+        <li class="chapter-item">
+          <div>
+            <strong>{{ ch.work_title }}</strong> ·
+            <a href="{{ url_for('reader.read_chapter', chapter_id=ch.id) }}">
+              Cap. {{ ch.chapter_number }}: {{ ch.title }}
+            </a>
+          </div>
+          <span class="tag">{{ 'Cómic' if ch.work_kind == 'comic' else 'Relato' }}</span>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <div class="empty-box">
+      <p>Aún no hay capítulos publicados. En cuanto cargues entradas en <code>chapters</code>, se mostrarán aquí.</p>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}
+

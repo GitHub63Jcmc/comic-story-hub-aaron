@@ -1,0 +1,66 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}{{ 'Nuevo capítulo' if mode == 'create' else 'Editar capítulo' }} · Panel Admin{% endblock %}
+
+{% block content %}
+<section class="section" style="max-width: 740px; margin-inline: auto;">
+  <div class="breadcrumb">
+    <a href="{{ url_for('admin.chapters_manage') }}">← Volver a capítulos</a>
+  </div>
+
+  <div class="card">
+    <div class="card-body">
+      <h1>{{ 'Nuevo capítulo' if mode == 'create' else 'Editar capítulo' }}</h1>
+
+      <form method="post" class="admin-form">
+        <label class="form-field">
+          <span>Obra *</span>
+          <select name="work_id" required>
+            {% for w in works %}
+              <option value="{{ w.id }}" {% if chapter.work_id == w.id %}selected{% endif %}>
+                {{ w.title }} ({{ 'Cómic' if w.kind == 'comic' else 'Historia' }})
+              </option>
+            {% endfor %}
+          </select>
+        </label>
+
+        <div class="form-row">
+          <label class="form-field">
+            <span>Número de capítulo *</span>
+            <input type="number" name="chapter_number" value="{{ chapter.chapter_number if chapter.chapter_number is not none else 1 }}" step="any" min="0.1" required>
+          </label>
+
+          <label class="form-field">
+            <span>Título del capítulo *</span>
+            <input type="text" name="title" value="{{ chapter.title or '' }}" required>
+          </label>
+        </div>
+
+        <label class="form-field">
+          <span>Slug (opcional: se genera del título si lo dejas vacío)</span>
+          <input type="text" name="slug" value="{{ chapter.slug or '' }}" placeholder="capitulo-1-el-inicio">
+        </label>
+
+        <label class="form-field">
+          <span>Texto del capítulo (para historias escritas; deja vacío si es cómic de viñetas)</span>
+          <textarea name="content_text" rows="8" placeholder="Escribe aquí el relato separando párrafos con líneas en blanco...">{{ chapter.content_text or '' }}</textarea>
+        </label>
+
+        <label class="form-check">
+          <input type="checkbox" name="is_published" {% if chapter.is_published %}checked{% endif %}>
+          <span>Publicado (visible para los lectores)</span>
+        </label>
+
+        <div class="actions">
+          <button type="submit" class="btn btn-primary">
+            {{ 'Crear capítulo' if mode == 'create' else 'Guardar cambios' }}
+          </button>
+          <a href="{{ url_for('admin.chapters_manage') }}" class="btn btn-secondary">Cancelar</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+

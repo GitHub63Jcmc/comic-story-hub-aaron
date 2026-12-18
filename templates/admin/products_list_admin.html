@@ -1,0 +1,101 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Productos digitales · Admin{% endblock %}
+
+{% block content %}
+<section class="admin-section">
+  <div class="admin-header">
+    <div>
+      <h1>Productos digitales</h1>
+      <p class="muted">
+        Administra los productos descargables o ediciones digitales de <code>digital_products</code>.
+      </p>
+    </div>
+    <div class="admin-actions">
+      <a href="{{ url_for('admin.product_create') }}" class="btn btn-primary">+ Nuevo producto</a>
+    </div>
+  </div>
+
+  <form method="get" class="filter-bar">
+    <label for="work_id">Filtrar por obra:</label>
+    <select id="work_id" name="work_id" onchange="this.form.submit()">
+      <option value="">Todas las obras</option>
+      {% for w in works %}
+        <option value="{{ w.id }}" {% if selected_work_id and (selected_work_id|int == w.id|int) %}selected{% endif %}>
+          {{ w.title }}
+        </option>
+      {% endfor %}
+    </select>
+    {% if selected_work_id %}
+      <a href="{{ url_for('admin.products_manage') }}" class="btn btn-secondary btn-sm">Limpiar filtro</a>
+    {% endif %}
+  </form>
+
+  {% if products %}
+    <div class="table-wrap">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Producto</th>
+            <th>Obra</th>
+            <th>Formato</th>
+            <th>Precio</th>
+            <!-- <th>Archivo (`file_path`)</th> -->
+            <th>Archivo</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in products %}
+            <tr>
+              <td>#{{ p.id }}</td>
+              <td>
+                <strong>{{ p.title }}</strong><br>
+                <!-- <small class="muted"><code>{{ p.slug }}</code></small> -->
+              </td>
+              <td>{{ p.work_title or '—' }}</td>
+              <td><span class="tag">{{ (p.format_type or 'pdf')|upper }}</span></td>
+              <td>{{ "%.2f"|format((p.price_eur or 0)|float) }}€</td>
+              <td>
+                {% if p.file_path %}
+                  <code>{{ p.file_path }}</code>
+                {% else %}
+                  <span class="muted">Sin archivo</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if p.is_active %}
+                  <span class="badge badge-success">Activo</span>
+                {% else %}
+                  <span class="badge badge-muted">Inactivo</span>
+                {% endif %}
+              </td>
+              <td class="actions-cell">
+                <a href="{{ url_for('admin.product_edit', product_id=p.id) }}" class="btn btn-secondary btn-sm">
+                  Editar
+                </a>
+                <form
+                  method="post"
+                  action="{{ url_for('admin.product_delete', product_id=p.id) }}"
+                  class="inline-form"
+                  onsubmit="return confirm('¿Eliminar este producto digital?');"
+                >
+                  <button type="submit" class="btn btn-danger btn-sm">Eliminar</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-box">
+      <p>No hay productos digitales registrados con este filtro.</p>
+      <a href="{{ url_for('admin.product_create') }}" class="btn btn-primary">+ Crear primer producto</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}
+

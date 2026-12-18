@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}Tienda y ediciones · Aarón{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="section-header">
+    <h1>Tienda y ediciones</h1>
+    <p class="section-subtitle">
+      Ediciones digitales directas desde la web y enlaces a formato físico o Kindle en Amazon.
+    </p>
+  </div>
+
+  <h2>Ediciones digitales</h2>
+  {% if products %}
+    <div class="grid-cards">
+      {% for item in products %}
+        <article class="card">
+          <div class="card-body">
+            <div class="card-meta">
+              <span class="tag">{{ item.format_type|upper }}</span>
+              {% if item.work_title %}
+                <span class="genre">{{ item.work_title }}</span>
+              {% endif %}
+            </div>
+            <h3>{{ item.title }}</h3>
+            {% if item.description %}
+              <p class="synopsis">{{ item.description }}</p>
+            {% endif %}
+            <p class="price">{{ "%.2f"|format(item.price_eur) }} €</p>
+          </div>
+          <div class="card-footer">
+            <span class="btn btn-small btn-secondary">Disponible próximamente</span>
+            <p class="shop-soon-note">Descarga o compra directa en preparación.</p>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-box">
+      <p>Aún no hay productos digitales activos en <code>digital_products</code>. La base ya está lista para conectar pagos y descargas en la siguiente fase.</p>
+    </div>
+  {% endif %}
+</section>
+
+<section class="section">
+  <h2>Ediciones en Amazon</h2>
+  {% if amazon_works %}
+    <div class="grid-cards">
+      {% for w in amazon_works %}
+        <article class="card">
+          <div class="card-body">
+            <span class="tag">{{ 'Cómic' if w.kind == 'comic' else 'Historia' }}</span>
+            <h3>{{ w.title }}</h3>
+          </div>
+          <div class="card-footer">
+            <a href="{{ w.amazon_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-small btn-primary">
+              Ver en Amazon
+            </a>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-box">
+      <p>Cuando añadas enlaces de Amazon a las obras en <code>works</code>, aparecerán aquí automáticamente.</p>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}
+
+

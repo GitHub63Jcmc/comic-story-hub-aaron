@@ -1,0 +1,70 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}{{ 'Nueva página' if mode == 'create' else 'Editar página' }} · Panel Admin{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="section-header">
+    <div>
+      <h1>{{ 'Nueva página / viñeta' if mode == 'create' else 'Editar página / viñeta' }}</h1>
+      <p class="section-subtitle">Sube una imagen desde tu equipo o indica una URL de imagen.</p>
+    </div>
+    <a href="{{ url_for('admin.pages_manage', chapter_id=page.chapter_id) }}" class="btn btn-secondary">← Volver a páginas</a>
+  </div>
+
+  <form method="post" enctype="multipart/form-data" class="admin-form">
+    <label class="form-field">
+      <span>Capítulo *</span>
+      <select name="chapter_id" required>
+        {% for ch in chapters %}
+          <option value="{{ ch.id }}" {% if page.chapter_id == ch.id %}selected{% endif %}>
+            {{ ch.work_title }} · Cap. #{{ '%g' % (ch.chapter_number or 0) }} — {{ ch.title }} ({{ 'Cómic' if ch.work_kind == 'comic' else 'Historia' }})
+          </option>
+        {% endfor %}
+      </select>
+    </label>
+
+    <label class="form-field">
+      <span>Número de página / viñeta *</span>
+      <input type="number" name="page_number" min="1" step="1" value="{{ page.page_number or 1 }}" required>
+    </label>
+
+    <label class="form-field">
+      <span>Subir imagen desde el equipo (PNG, JPG, WEBP, GIF, SVG)</span>
+      <input type="file" name="image_file" accept=".png,.jpg,.jpeg,.webp,.gif,.svg,image/*">
+    </label>
+
+    <label class="form-field">
+      <span>O URL / ruta de imagen (opcional si subes archivo)</span>
+      <input type="text" name="image_url" value="{{ page.image_url or '' }}" placeholder="/static/uploads/pagina-4.jpg o https://...">
+    </label>
+
+    {% if page.image_url %}
+      <div class="form-field">
+        <span>Imagen actual</span>
+        <div>
+          <img
+            src="{{ page.image_url }}"
+            alt="{{ page.alt_text or 'Vista previa' }}"
+            style="max-height: 160px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.12);"
+          >
+        </div>
+      </div>
+    {% endif %}
+
+    <label class="form-field">
+      <span>Texto alternativo / descripción (`alt_text`)</span>
+      <input type="text" name="alt_text" value="{{ page.alt_text or '' }}" placeholder="Ej.: Viñeta 4: El faro encendido entre la niebla">
+    </label>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">
+        {{ 'Guardar página' if mode == 'create' else 'Guardar cambios' }}
+      </button>
+      <a href="{{ url_for('admin.pages_manage', chapter_id=page.chapter_id) }}" class="btn btn-secondary">Cancelar</a>
+    </div>
+  </form>
+</section>
+{% endblock %}
+
+

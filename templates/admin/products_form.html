@@ -1,0 +1,159 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}
+  {% if mode == 'edit' %}Editar producto digital{% else %}Nuevo producto digital{% endif %} · Admin
+{% endblock %}
+
+{% block content %}
+<section class="admin-section">
+  <div class="admin-header">
+    <div>
+      <h1>
+        {% if mode == 'edit' %}
+          Editar producto digital
+        {% else %}
+          Nuevo producto digital
+        {% endif %}
+      </h1>
+      <p class="muted">
+        Configura los datos, el archivo descargable o ruta (`file_path`), el precio en euros y la disponibilidad en la tienda.
+      </p>
+    </div>
+    <div class="admin-actions">
+      <a href="{{ url_for('admin.products_manage') }}" class="btn btn-secondary">← Volver a productos</a>
+    </div>
+  </div>
+
+  <form method="post" enctype="multipart/form-data" class="admin-form">
+    <div class="form-row">
+      <div class="form-field">
+        <label for="title">Título del producto *</label>
+        <input
+          type="text"
+          id="title"
+          name="title"
+          value="{{ product.title or '' }}"
+          required
+          placeholder="Ej. Cartas desde el Faro Norte (Edición Digital)"
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="slug">Slug (URL amigable)</label>
+        <input
+          class="input"
+          type="text"
+          id="slug"
+          name="slug"
+          value="{{ product.slug or '' }}"
+          placeholder="Se genera automáticamente si lo dejas vacío"
+        >
+      </div>
+    </div>
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="work_id">Obra vinculada (opcional)</label>
+        <select id="work_id" name="work_id" class="input">
+          <option value="">-- Sin obra vinculada --</option>
+          {% for w in works %}
+            <option value="{{ w.id }}" {% if product.work_id and (product.work_id|int == w.id|int) %}selected{% endif %}>
+              {{ w.title }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="format_type">Formato (`format_type`)</label>
+        <input
+          class="input"
+          type="text"
+          id="format_type"
+          name="format_type"
+          value="{{ product.format_type or 'pdf' }}"
+          placeholder="Ej. pdf, zip, epub, cbz"
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="price_eur">Precio 00,00 (€) *</label>
+        <input
+          class="input"
+          type="number"
+          step="0.01"
+          min="0"
+          id="price_eur"
+          name="price_eur"
+          value="{{ product.price_eur if product.price_eur is not none else '0.00' }}"
+          required
+        >
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="description">Descripción</label>
+      <textarea
+        class="input"
+        id="description"
+        name="description"
+        rows="4"
+        placeholder="Describe qué incluye el producto digital..."
+      >{{ product.description or '' }}</textarea>
+    </div>
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="product_file">Subir archivo (`pdf`, `zip`, `epub`, `cbz`, `cbr`, `mobi`)</label>
+        <input
+          class="input"
+          type="file"
+          id="product_file"
+          name="product_file"
+          accept=".pdf,.zip,.epub,.cbz,.cbr,.mobi"
+        >
+        <small class="help-text">
+          Si subes un archivo nuevo, se guardará en <code>static/uploads/products/</code> con nombre único y reemplazará la ruta actual al guardar.
+        </small>
+      </div>
+
+      <div class="form-group">
+        <label for="file_path">Ruta o enlace actual del archivo (`file_path`)</label>
+        <input
+          class="input"
+          type="text"
+          id="file_path"
+          name="file_path"
+          value="{{ product.file_path or '' }}"
+          placeholder="/static/uploads/products/... o URL/ruta"
+        >
+        {% if product.file_path %}
+          <small class="help-text">
+            Actual: <code>{{ product.file_path }}</code>
+          </small>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="form-group form-check">
+      <label class="checkbox-label">
+        <input
+          type="checkbox"
+          name="is_active"
+          value="1"
+          {% if product.is_active %}checked{% endif %}
+        >
+        Producto activo y visible en la tienda (`/tienda`)
+      </label>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">
+        {% if mode == 'edit' %}Guardar cambios{% else %}Crear producto digital{% endif %}
+      </button>
+      <a href="{{ url_for('admin.products_manage') }}" class="btn btn-secondary">Cancelar</a>
+    </div>
+  </form>
+</section>
+{% endblock %}
+

@@ -1,0 +1,67 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Capítulos · Panel Admin{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="section-header">
+    <div>
+      <h1>Capítulos</h1>
+      <p class="section-subtitle">Administra los episodios y relatos de cada obra.</p>
+    </div>
+    <a href="{{ url_for('admin.chapter_create', work_id=selected_work_id) }}" class="btn btn-primary">+ Nuevo capítulo</a>
+  </div>
+
+  <form method="get" class="admin-form" style="margin-bottom: 1.25rem; max-width: 380px;">
+    <label class="form-field">
+      <span>Filtrar por obra</span>
+      <select name="work_id" onchange="this.form.submit()">
+        <option value="">Todas las obras</option>
+        {% for w in works %}
+          <option value="{{ w.id }}" {% if selected_work_id == w.id %}selected{% endif %}>
+            {{ w.title }} ({{ 'Cómic' if w.kind == 'comic' else 'Historia' }})
+          </option>
+        {% endfor %}
+      </select>
+    </label>
+  </form>
+
+  {% if chapters %}
+    <div class="table-wrap">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Nº</th>
+            <th>Capítulo / Slug</th>
+            <th>Obra</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in chapters %}
+            <tr>
+              <td><strong>#{{ '%g' % (c.chapter_number or 0) }}</strong></td>
+              <td>
+                <strong>{{ c.title }}</strong><br>
+                <small class="text-muted">{{ c.slug }}</small>
+              </td>
+              <td>{{ c.work_title }} <span class="tag">{{ 'Cómic' if c.work_kind == 'comic' else 'Historia' }}</span></td>
+              <td>{{ 'Publicado' if c.is_published else 'Borrador' }}</td>
+              <td class="table-actions">
+                <a href="{{ url_for('admin.pages_manage', chapter_id=c.id) }}" class="btn btn-small btn-secondary">Páginas</a>
+                <a href="{{ url_for('admin.chapter_edit', chapter_id=c.id) }}" class="btn btn-small btn-secondary">Editar</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-box">
+      <p>No hay capítulos registrados con este filtro.</p>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}
+

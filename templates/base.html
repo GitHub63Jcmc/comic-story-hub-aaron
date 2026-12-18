@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Aarón · Cómics e Historias{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="{{ url_for('main.index') }}" class="brand">Aarón · Cómics e Historias</a>
+      <nav class="site-nav" aria-label="Navegación principal">
+        <a href="{{ url_for('main.index') }}">Inicio</a>
+        <a href="{{ url_for('works.works_list') }}">Obras</a>
+        <a href="{{ url_for('shop.shop_home') }}">Tienda</a>
+        <a href="{{ url_for('main.about') }}">Sobre mí</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    <div class="container">
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>Espacio oficial de cómics y relatos de Aarón.</p>
+      <div class="footer-links">
+        <a href="{{ url_for('works.works_list', kind='comic') }}">Cómics</a>
+        <a href="{{ url_for('works.works_list', kind='story') }}">Historias</a>
+        <a href="{{ url_for('shop.shop_home') }}">Amazon y Digital</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
+
+

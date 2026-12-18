@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Admin · Aarón{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="{{ url_for('admin.dashboard') }}" class="brand">Panel Admin · Aarón</a>
+      <nav class="site-nav" aria-label="Navegación de administración">
+        {% if session.get('is_admin') %}
+        <a href="{{ url_for('admin.dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('admin.works_manage') }}">Obras</a>
+        <a href="{{ url_for('admin.chapters_manage') }}">Capítulos</a>
+        <a href="{{ url_for('admin.pages_manage') }}">Páginas</a>
+        <a href="{{ url_for('admin.products_manage') }}">Productos</a>
+        <a href="{{ url_for('main.index') }}" target="_blank" rel="noopener noreferrer">Ver web pública ↗</a>
+        <a href="{{ url_for('admin.logout') }}">Salir ({{ session.get('admin_user', 'admin') }})</a>
+        {% else %}
+        <a href="{{ url_for('main.index') }}">← Volver a la web</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    <div class="container">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+      <div class="flash-stack">
+        {% for category, message in messages %}
+        <div class="flash flash-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+      {% endif %}
+      {% endwith %}
+
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+</body>
+
+</html>

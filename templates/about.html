@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}Sobre mí · Aarón{% endblock %}
+
+{% block content %}
+<section class="section about-box">
+  <span class="badge">Autor</span>
+  <h1>Sobre Aarón</h1>
+  <p>
+    Espacio dedicado a la creación de cómics e historias narrativas, reuniendo episodios serializados, relatos completos, ediciones físicas en Amazon y futuros lanzamientos digitales directos.
+  </p>
+  <p>
+    Aquí centralizamos su universo creativo para que lectores, editoriales y colaboradores puedan seguir cada serie desde el primer capítulo hasta las nuevas publicaciones.
+  </p>
+
+  <div class="actions">
+    <a href="{{ url_for('works.works_list') }}" class="btn btn-primary">Explorar obras</a>
+    <a href="{{ url_for('shop.shop_home') }}" class="btn btn-secondary">Ver ediciones</a>
+  </div>
+</section>
+{% endblock %}
+
+

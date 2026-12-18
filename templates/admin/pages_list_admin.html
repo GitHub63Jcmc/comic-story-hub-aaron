@@ -1,0 +1,77 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Páginas / Viñetas · Panel Admin{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="section-header">
+    <div>
+      <h1>Páginas y viñetas</h1>
+      <p class="section-subtitle">Administra las imágenes y el orden de lectura de cada capítulo.</p>
+    </div>
+    <a href="{{ url_for('admin.page_create', chapter_id=selected_chapter_id) }}" class="btn btn-primary">+ Nueva página</a>
+  </div>
+
+  <form method="get" class="admin-form" style="margin-bottom: 1.25rem; max-width: 460px;">
+    <label class="form-field">
+      <span>Filtrar por capítulo</span>
+      <select name="chapter_id" onchange="this.form.submit()">
+        <option value="">Todos los capítulos</option>
+        {% for ch in chapters %}
+          <option value="{{ ch.id }}" {% if selected_chapter_id == ch.id %}selected{% endif %}>
+            {{ ch.work_title }} · Cap. #{{ '%g' % (ch.chapter_number or 0) }} — {{ ch.title }}
+          </option>
+        {% endfor %}
+      </select>
+    </label>
+  </form>
+
+  {% if pages %}
+    <div class="table-wrap">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Pág.</th>
+            <th>Vista previa</th>
+            <th>Capítulo / Obra</th>
+            <th>Texto alternativo (`alt_text`)</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in pages %}
+            <tr>
+              <td><strong>#{{ p.page_number }}</strong></td>
+              <td>
+                <img
+                  src="{{ p.image_url }}"
+                  alt="{{ p.alt_text or ('Página ' ~ p.page_number) }}"
+                  style="width: 72px; height: 48px; object-fit: cover; border-radius: 6px; display: block;"
+                >
+                <small class="text-muted">{{ p.image_url }}</small>
+              </td>
+              <td>
+                <strong>Cap. #{{ '%g' % (p.chapter_number or 0) }}: {{ p.chapter_title }}</strong><br>
+                <small class="text-muted">{{ p.work_title }} ({{ 'Cómic' if p.work_kind == 'comic' else 'Historia' }})</small>
+              </td>
+              <td>{{ p.alt_text or '—' }}</td>
+              <td class="table-actions">
+                <a href="{{ url_for('admin.page_edit', page_id=p.id) }}" class="btn btn-small btn-secondary">Editar</a>
+                <form method="post" action="{{ url_for('admin.page_delete', page_id=p.id) }}" style="display:inline;" onsubmit="return confirm('¿Eliminar esta página?');">
+                  <button type="submit" class="btn btn-small btn-danger">Borrar</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-box">
+      <p>No hay páginas registradas con este filtro.</p>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}
+
+

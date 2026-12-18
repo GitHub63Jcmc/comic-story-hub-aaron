@@ -1,0 +1,89 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}{{ 'Nueva obra' if mode == 'create' else 'Editar obra' }} · Panel Admin{% endblock %}
+
+{% block content %}
+<section class="section" style="max-width: 720px; margin-inline: auto;">
+  <div class="breadcrumb">
+    <a href="{{ url_for('admin.works_manage') }}">← Volver a obras</a>
+  </div>
+
+  <div class="card">
+    <div class="card-body">
+      <h1>{{ 'Nueva obra' if mode == 'create' else 'Editar obra' }}</h1>
+
+      <form method="post" class="admin-form">
+        <label class="form-field">
+          <span>Título *</span>
+          <input type="text" name="title" value="{{ work.title or '' }}" required>
+        </label>
+
+        <label class="form-field">
+          <span>Slug (URL amigable, opcional: se genera del título si lo dejas vacío)</span>
+          <input type="text" name="slug" value="{{ work.slug or '' }}" placeholder="ejemplo-de-obra">
+        </label>
+
+        <div class="form-row">
+          <label class="form-field">
+            <span>Tipo *</span>
+            <select name="kind">
+              <option value="comic" {% if work.kind == 'comic' %}selected{% endif %}>Cómic</option>
+              <option value="story" {% if work.kind == 'story' %}selected{% endif %}>Historia escrita</option>
+            </select>
+          </label>
+
+          <label class="form-field">
+            <span>Estado *</span>
+            <select name="status">
+              <option value="ongoing" {% if work.status == 'ongoing' %}selected{% endif %}>En curso (ongoing)</option>
+              <option value="completed" {% if work.status == 'completed' %}selected{% endif %}>Finalizada (completed)</option>
+              <option value="pilot" {% if work.status == 'pilot' %}selected{% endif %}>Piloto (pilot)</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="form-row">
+          <label class="form-field">
+            <span>Género</span>
+            <input type="text" name="genre" value="{{ work.genre or '' }}" placeholder="Fantasía, Misterio, Drama...">
+          </label>
+
+          <label class="form-field">
+            <span>Orden en catálogo</span>
+            <input type="number" name="sort_order" value="{{ work.sort_order or 1 }}" min="1">
+          </label>
+        </div>
+
+        <label class="form-field">
+          <span>Sinopsis *</span>
+          <textarea name="synopsis" rows="4" required>{{ work.synopsis or '' }}</textarea>
+        </label>
+
+        <label class="form-field">
+          <span>URL de portada (opcional)</span>
+          <input type="text" name="cover_url" value="{{ work.cover_url or '' }}" placeholder="/static/uploads/portada.jpg">
+        </label>
+
+        <label class="form-field">
+          <span>Enlace a Amazon (opcional)</span>
+          <input type="url" name="amazon_url" value="{{ work.amazon_url or '' }}" placeholder="https://www.amazon.es/...">
+        </label>
+
+        <label class="form-check">
+          <input type="checkbox" name="is_featured" {% if work.is_featured %}checked{% endif %}>
+          <span>Mostrar como obra destacada en la portada</span>
+        </label>
+
+        <div class="actions">
+          <button type="submit" class="btn btn-primary">
+            {{ 'Crear obra' if mode == 'create' else 'Guardar cambios' }}
+          </button>
+          <a href="{{ url_for('admin.works_manage') }}" class="btn btn-secondary">Cancelar</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+

@@ -1,0 +1,88 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Dashboard · Panel Admin{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="section-header">
+    <div>
+      <span class="badge">Administración</span>
+      <h1>Panel de control</h1>
+    </div>
+    <div class="actions" style="margin-top: 0;">
+      <a href="{{ url_for('admin.work_create') }}" class="btn btn-primary">+ Nueva obra</a>
+      <a href="{{ url_for('admin.works_manage') }}" class="btn btn-secondary">Gestionar obras</a>
+    </div>
+  </div>
+
+  <div class="grid-cards">
+    <article class="card">
+      <div class="card-body">
+        <span class="tag">Catálogo</span>
+        <p class="stat-number">{{ stats.works_count }}</p>
+        <p class="synopsis">Obras registradas (cómics e historias)</p>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="card-body">
+        <span class="tag">Lectura</span>
+        <p class="stat-number">{{ stats.chapters_count }}</p>
+        <p class="synopsis">Capítulos y relatos cargados</p>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="card-body">
+        <span class="tag">Tienda</span>
+        <p class="stat-number">{{ stats.products_count }}</p>
+        <p class="synopsis">Productos digitales configurados</p>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-header">
+    <h2>Obras recientes</h2>
+    <a href="{{ url_for('admin.works_manage') }}" class="link-subtle">Ver todas →</a>
+  </div>
+
+  {% if recent_works %}
+    <div class="table-wrap">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Título</th>
+            <th>Tipo</th>
+            <th>Estado</th>
+            <th>Destacada</th>
+            <th>Orden</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for w in recent_works %}
+            <tr>
+              <td><strong>{{ w.title }}</strong><br><small class="text-muted">/{{ w.slug }}</small></td>
+              <td><span class="tag">{{ 'Cómic' if w.kind == 'comic' else 'Historia' }}</span></td>
+              <td>{{ w.status }}</td>
+              <td>{{ 'Sí' if w.is_featured else 'No' }}</td>
+              <td>{{ w.sort_order }}</td>
+              <td>
+                <a href="{{ url_for('admin.work_edit', work_id=w.id) }}" class="btn btn-small btn-secondary">Editar</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-box">
+      <p>Aún no hay obras creadas. Pulsa en <strong>+ Nueva obra</strong> para añadir la primera.</p>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}
+
+

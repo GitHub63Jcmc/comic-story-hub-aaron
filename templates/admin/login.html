@@ -1,0 +1,33 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Iniciar sesión · Panel Admin{% endblock %}
+
+{% block content %}
+<section class="admin-login-wrap">
+  <div class="card">
+    <div class="card-body">
+      <span class="badge">Acceso privado</span>
+      <h1>Entrar al panel de Aarón</h1>
+      <p class="section-subtitle">Introduce tu usuario y contraseña de administrador.</p>
+
+      <form method="post" class="admin-form">
+        <label class="form-field">
+          <span>Usuario</span>
+          <input type="text" name="username" required autocomplete="username" autofocus>
+        </label>
+
+        <label class="form-field">
+          <span>Contraseña</span>
+          <input type="password" name="password" required autocomplete="current-password">
+        </label>
+
+        <div class="actions">
+          <button type="submit" class="btn btn-primary">Entrar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+

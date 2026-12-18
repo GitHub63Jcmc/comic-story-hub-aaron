@@ -1,0 +1,66 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Gestionar obras · Panel Admin{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="section-header">
+    <div>
+      <h1>Obras</h1>
+      <p class="section-subtitle">Crea o edita cómics e historias del catálogo.</p>
+    </div>
+    <a href="{{ url_for('admin.work_create') }}" class="btn btn-primary">+ Nueva obra</a>
+  </div>
+
+  {% if works %}
+    <div class="table-wrap">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Orden</th>
+            <th>Título / Slug</th>
+            <th>Tipo</th>
+            <th>Género</th>
+            <th>Estado</th>
+            <th>Destacada</th>
+            <th>Amazon</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for w in works %}
+            <tr>
+              <td>{{ w.sort_order }}</td>
+              <td>
+                <strong>{{ w.title }}</strong><br>
+                <small class="text-muted">{{ w.slug }}</small>
+              </td>
+              <td><span class="tag">{{ 'Cómic' if w.kind == 'comic' else 'Historia' }}</span></td>
+              <td>{{ w.genre or '—' }}</td>
+              <td>{{ w.status }}</td>
+              <td>{{ 'Sí' if w.is_featured else 'No' }}</td>
+              <td>
+                {% if w.amazon_url %}
+                  <a href="{{ w.amazon_url }}" target="_blank" rel="noopener noreferrer" class="link-ext">Enlace ↗</a>
+                {% else %}
+                  —
+                {% endif %}
+              </td>
+              <td class="table-actions">
+                <a href="{{ url_for('admin.work_edit', work_id=w.id) }}" class="btn btn-small btn-secondary">Editar</a>
+                <a href="{{ url_for('works.work_detail', slug=w.slug) }}" target="_blank" rel="noopener noreferrer" class="btn btn-small">Ver</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-box">
+      <p>No hay obras registradas todavía.</p>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}
+
+

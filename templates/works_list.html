@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Catálogo de obras · Aarón{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="section-header">
+    <h1>Catálogo de obras</h1>
+    <p class="section-subtitle">Cómics y relatos organizados por formato y estado.</p>
+  </div>
+
+  <form method="get" action="{{ url_for('works.works_list') }}" class="filters">
+    <label>
+      Tipo:
+      <select name="kind">
+        <option value="">Todos</option>
+        <option value="comic" {% if selected_kind == 'comic' %}selected{% endif %}>Cómics</option>
+        <option value="story" {% if selected_kind == 'story' %}selected{% endif %}>Historias</option>
+      </select>
+    </label>
+
+    <label>
+      Estado:
+      <select name="status">
+        <option value="">Todos</option>
+        <option value="ongoing" {% if selected_status == 'ongoing' %}selected{% endif %}>En curso</option>
+        <option value="completed" {% if selected_status == 'completed' %}selected{% endif %}>Finalizada</option>
+        <option value="pilot" {% if selected_status == 'pilot' %}selected{% endif %}>Piloto</option>
+      </select>
+    </label>
+
+    <button type="submit" class="btn btn-small btn-primary">Filtrar</button>
+    <a href="{{ url_for('works.works_list') }}" class="btn btn-small btn-secondary">Limpiar</a>
+  </form>
+
+  {% if works %}
+    <div class="grid-cards">
+      {% for work in works %}
+        <article class="card">
+          <div class="card-body">
+            <div class="card-meta">
+              <span class="tag">{{ 'Cómic' if work.kind == 'comic' else 'Historia' }}</span>
+              <span class="status">{{ work.status }}</span>
+            </div>
+            <h2><a href="{{ url_for('works.work_detail', slug=work.slug) }}">{{ work.title }}</a></h2>
+            {% if work.genre %}
+              <p class="genre">{{ work.genre }}</p>
+            {% endif %}
+            <p class="synopsis">{{ work.synopsis }}</p>
+          </div>
+          <div class="card-footer">
+            <a href="{{ url_for('works.work_detail', slug=work.slug) }}" class="btn btn-small">Abrir obra</a>
+            {% if work.amazon_url %}
+              <a href="{{ work.amazon_url }}" target="_blank" rel="noopener noreferrer" class="link-ext">Amazon</a>
+            {% endif %}
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-box">
+      <p>No se encontraron obras con esos filtros.</p>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}
+
+
